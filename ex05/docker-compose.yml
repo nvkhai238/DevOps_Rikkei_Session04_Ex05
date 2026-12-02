@@ -1,0 +1,27 @@
+name: quickbite
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_DB=${DB_NAME:?set DB_NAME in .env}
+      - POSTGRES_USER=${DB_USER:?set DB_USER in .env}
+      - POSTGRES_PASSWORD=${DB_PASS:?set DB_PASS in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    image: quickbite-backend:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=postgres
+      - DB_NAME=${DB_NAME:?set DB_NAME in .env}
+      - DB_USER=${DB_USER:?set DB_USER in .env}
+      - DB_PASS=${DB_PASS:?set DB_PASS in .env}
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
